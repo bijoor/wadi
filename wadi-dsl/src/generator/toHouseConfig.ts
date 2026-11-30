@@ -891,9 +891,12 @@ function flowerBed(fb: ast.FlowerBed): Record<string, unknown> {
     length: put("length", fb.l, 1),
   };
   if (fb.name) o.name = unquote(fb.name);
-  const h = put("height", fb.height);
+  // Positive placeholder (1) for the `.positive()` schema fields, so a FORMULA
+  // value (e.g. `height bedH`) validates before resolution — same as plinth height.
+  // A 0 placeholder here fails `.positive()` and the app rejects the whole edit.
+  const h = put("height", fb.height, 1);
   if (h !== undefined) o.height = h;
-  const e = put("edge", fb.edge);
+  const e = put("edge", fb.edge, 1);
   if (e !== undefined) o.edge = e;
   applyCommon(o, formulas, fb);
   return done(o, formulas);
