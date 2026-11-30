@@ -46,22 +46,22 @@ relationships that structural soundness *does* require.
 
 ---
 
-## C1 — The plinth floor's height must match the plinth block height · **error**
+## C1 — A load-bearing plinth's height must match its floor height · **error**
 
-**Statement.** A floor that carries a `plinth` object (the Plinth floor) must set an explicit `height`, and that height must equal the plinth block's `height`.
+**Statement.** Every `plinth` block that underlies the floor above it must set a `height` equal to its floor's `height` (and that floor must set an explicit `height`). A plinth that carries nothing above it — one whose footprint sits outside the floor above, such as an outdoor apron, step, or compound base — is exempt and may be any height.
 
-**Rationale.** The floor above is stacked at `plinth-floor.height`; the plinth block rises to `plinth.height`. If they differ, the floor above floats above the plinth (`floor.height > plinth.height`) or sinks into it (`<`). If the floor `height` is omitted it silently defaults to `100`, almost never the plinth height.
+**Rationale.** The floor above is stacked at `plinth-floor.height`; a plinth block rises to its own `height`. Where a plinth is under that floor, a mismatch makes the floor float above the plinth (`floor.height > plinth.height`) or sink into it (`<`), and an omitted floor `height` silently defaults to 100
 
 **Fix.**
 
 ```wdl
-floor 0 "Plinth" height 40 {          // == the plinth block height below
-  ground name "Ground" at (0,0) size (500,500)
-  plinth name "Plinth" at (…) size (…) height 40
+floor 0 "Plinth" height 40 {              // == the load-bearing plinth height
+  plinth name "Plinth" at (…) size (…) height 40    // under the house → must match
+  plinth name "Garden-Apron" at (…) size (…) height 10  // outside the house → free
 }
 ```
 
-(If the plinth block omits its own `height`, it follows the floor height and is consistent by construction — but set the floor `height` explicitly anyway, so the stack is not left to the default.)
+(A plinth block that omits its own `height` follows the floor height and is consistent by construction — but set the floor `height` explicitly anyway, so the stack is not left to the default.)
 
 ---
 
