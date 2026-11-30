@@ -13,6 +13,7 @@ import { useEffect, useMemo } from "react";
 import { expandRoomWalls, type HouseConfig } from "../svg2d/expand";
 import { pillarRects, type PillarRect } from "../svg2d/wallTrim";
 import { BoxWithHoles } from "./slabCSG";
+import { PlinthWithPockets, type PlinthPocket } from "./plinthCSG";
 import {
   computeFloorZBands,
   readGlobals,
@@ -242,6 +243,34 @@ export function House3D({ config }: { config: HouseConfig }) {
         }
       }
 
+      // Recessed flower beds → plinth pockets. A flower bed whose base sits below
+      // the top of a plinth it overlaps is cut INTO that plinth (one pocket per
+      // bed), and the bed is stamped with the plinth-top world-Y so it renders
+      // soil-only, filling the pocket. Footprints here are post-center-growth, so
+      // a bed authored flush to a plinth lines up with it.
+      const plinthPockets = new Map<Obj, PlinthPocket[]>();
+      for (const bed of objects) {
+        if (bed.type !== "flower_bed") continue;
+        const bx = bed.x as number | undefined, by = bed.y as number | undefined;
+        const bw = bed.width as number | undefined, bl = bed.length as number | undefined;
+        if (bx == null || by == null || !bw || !bl) continue;
+        const bedBaseY = band.slabZ + ((bed.z_offset as number | undefined) ?? 0);
+        for (const pl of objects) {
+          if (pl.type !== "plinth") continue;
+          const px = pl.x as number, py = pl.y as number;
+          const pw = pl.width as number, plen = pl.length as number;
+          const plinthTop = (pl.height as number | undefined) ?? band.floorHeight; // PlinthBox seats 0..height
+          if (bedBaseY >= plinthTop - 1e-6) continue; // not recessed (on/above the top)
+          if (bx >= px + pw || bx + bw <= px || by >= py + plen || by + bl <= py) continue; // no plan overlap
+          const cc = toThreePos(bx + bw / 2, by + bl / 2, 0, plot.width, plot.length);
+          const list = plinthPockets.get(pl) ?? [];
+          list.push({ cx: cc.x, cz: cc.z, w: bw, l: bl, yBottom: bedBaseY, yTop: plinthTop });
+          plinthPockets.set(pl, list);
+          (bed as Record<string, unknown>).__embedTopZ = plinthTop;
+          break; // one host plinth per bed
+        }
+      }
+
       for (let oi = 0; oi < objects.length; oi++) {
         const obj = objects[oi];
         // Key includes a hash of the object's CONTENT, not just its index. An
@@ -268,14 +297,30 @@ export function House3D({ config }: { config: HouseConfig }) {
 
         if (obj.type === "plinth") {
           // Plinth object (on the Plinth floor). Rises from ground (its
-          // band.slabZ is 0); PlinthBox seats itself from y=0 to height.
+          // band.slabZ is 0); PlinthBox seats itself from y=0 to height. A plinth
+          // with recessed flower beds is CSG-cut to a pocket per bed so each sunk
+          // bed shows as a planting trough.
           const x = obj.x as number, y = obj.y as number;
           const w = obj.width as number, l = obj.length as number;
           const h = (obj.height as number | undefined) ?? band.floorHeight;
           const c = toThreePos(x + w / 2, y + l / 2, 0, plot.width, plot.length);
+          const pockets = plinthPockets.get(obj);
           push(
             (obj.layer as string | undefined) ?? defaultLayerFor("plinth", floorNum, layerDefaults),
-            <PlinthBox key={key} cx={c.x} cz={c.z} width={w} length={l} height={h} />,
+            pockets && pockets.length ? (
+              <PlinthWithPockets
+                key={key}
+                cx={c.x}
+                cz={c.z}
+                width={w}
+                length={l}
+                height={h}
+                color="#a0826d"
+                pockets={pockets}
+              />
+            ) : (
+              <PlinthBox key={key} cx={c.x} cz={c.z} width={w} length={l} height={h} />
+            ),
           );
         } else if (obj.type === "ground") {
           // Ground plane (on the Plinth floor). GroundPlane centres on the

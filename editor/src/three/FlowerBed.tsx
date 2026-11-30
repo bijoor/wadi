@@ -12,13 +12,42 @@ interface FlowerBedProps {
   height: number; // rise above baseY (edging top)
   edge: number; // curb thickness
   baseY: number; // world-up of the bed base
+  // When set, the bed is RECESSED into a plinth whose top is at this world-Y: the
+  // plinth is CSG-cut to a pocket (see plinthCSG), so the bed drops its own stone
+  // edging (the pocket walls are the edging) and the soil fills up to the surface
+  // with a little greenery proud of it.
+  embedTopZ?: number;
 }
 
 const STONE = "#c8c0af"; // masonry edging
 const SOIL = "#4a3426"; // dark earth
 const GREEN = "#5f8d46"; // planting / groundcover
 
-export function FlowerBed({ cx, cz, width, length, height, edge, baseY }: FlowerBedProps) {
+export function FlowerBed({ cx, cz, width, length, height, edge, baseY, embedTopZ }: FlowerBedProps) {
+  if (embedTopZ != null) {
+    // Recessed into a plinth pocket: soil fills the pocket (inset a hair so its
+    // sides don't coincide with the pocket walls), a thin green layer straddles
+    // the surface. No stone edging — the plinth is the planter.
+    const inset = 0.5;
+    const sW = Math.max(width - 2 * inset, 0.5);
+    const sL = Math.max(length - 2 * inset, 0.5);
+    const soilTop = embedTopZ; // flush with the plinth surface
+    const soilH = Math.max(soilTop - baseY, 0.5);
+    const greenT = 2;
+    return (
+      <group>
+        <mesh position={[cx, baseY + soilH / 2, cz]} receiveShadow>
+          <boxGeometry args={[sW, soilH, sL]} />
+          <meshStandardMaterial color={SOIL} roughness={1} metalness={0} />
+        </mesh>
+        <mesh position={[cx, soilTop + greenT / 2 - 1, cz]} castShadow receiveShadow>
+          <boxGeometry args={[sW, greenT, sL]} />
+          <meshStandardMaterial color={GREEN} roughness={1} metalness={0} />
+        </mesh>
+      </group>
+    );
+  }
+
   const h = Math.max(height, 3);
   // Keep the curb sane relative to the footprint.
   const e = Math.max(Math.min(edge, Math.min(width, length) / 2 - 1), 1);

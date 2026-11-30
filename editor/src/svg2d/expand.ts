@@ -130,7 +130,7 @@ export function expandRoomWalls(
   //     own footprint in the formula: `x:"= main.x1 - pillarW/2"`. Size is the
   //     physical column, never grown by t.
   if ((hc as { coord_convention?: string }).coord_convention === "center" && hc.floors) {
-    const RECT_TYPES = new Set(["room", "floor_slab", "plinth"]);
+    const RECT_TYPES = new Set(["room", "floor_slab", "plinth", "flower_bed"]);
     for (const fl of hc.floors) {
       for (const o of (fl.objects ?? []) as Obj[]) {
         const r = o as Record<string, unknown>;

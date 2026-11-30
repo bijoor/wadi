@@ -54,12 +54,16 @@ export const flowerBedNode: NodeDefinition = {
     const edge = (obj.edge as number | undefined) ?? DEFAULT_EDGE;
     // Honour z_offset (default 0 = floor base) so the bed can sit on a plinth top.
     const baseY = ctx.band.slabZ + ((obj.z_offset as number | undefined) ?? 0);
+    // `__embedTopZ` is stamped by House3D when this bed is recessed into a plinth
+    // (the plinth is CSG-cut to a pocket): the bed then renders soil-only, filling
+    // the pocket up to that plinth-top world-Y. Absent = a free-standing raised bed.
+    const embedTopZ = obj.__embedTopZ as number | undefined;
     const c = toThreePos(x + w / 2, y + l / 2, 0, ctx.plot.width, ctx.plot.length);
     return {
       layerId: (obj.layer as string | undefined) ?? defaultLayerFor("flower_bed", ctx.floorNum),
       node: (
         <Suspense key={ctx.key} fallback={null}>
-          <FlowerBed cx={c.x} cz={c.z} width={w} length={l} height={h} edge={edge} baseY={baseY} />
+          <FlowerBed cx={c.x} cz={c.z} width={w} length={l} height={h} edge={edge} baseY={baseY} embedTopZ={embedTopZ} />
         </Suspense>
       ),
     };
