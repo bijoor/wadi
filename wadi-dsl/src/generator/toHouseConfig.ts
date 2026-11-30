@@ -814,6 +814,8 @@ function floorObject(o: ast.FloorObject): Record<string, unknown> {
       return staircase(o);
     case "SpiralStaircase":
       return spiralStaircase(o);
+    case "FlowerBed":
+      return flowerBed(o);
     case "Counter":
       return counter(o);
     case "Item":
@@ -875,6 +877,26 @@ function spiralStaircase(o: ast.SpiralStaircase): Record<string, unknown> {
   }
   applyCommon(out, formulas, o);
   return done(out, formulas);
+}
+
+// Bespoke `flower_bed` → `{ type, name?, x, y, width, length, height?, edge? }`,
+// the same shape the generic path would produce. `at (x,y) size (w,l)` like a plinth.
+function flowerBed(fb: ast.FlowerBed): Record<string, unknown> {
+  const { formulas, put } = geom();
+  const o: Record<string, unknown> = {
+    type: "flower_bed",
+    x: put("x", fb.x, 0),
+    y: put("y", fb.y, 0),
+    width: put("width", fb.w, 1),
+    length: put("length", fb.l, 1),
+  };
+  if (fb.name) o.name = unquote(fb.name);
+  const h = put("height", fb.height);
+  if (h !== undefined) o.height = h;
+  const e = put("edge", fb.edge);
+  if (e !== undefined) o.edge = e;
+  applyCommon(o, formulas, fb);
+  return done(o, formulas);
 }
 
 function objectDecl(o: ast.ObjectDecl): Record<string, unknown> {

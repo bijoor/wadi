@@ -9,6 +9,7 @@ import {
   plinth as plinthObject,
   ground as groundObject,
   spiral_staircase as spiralStaircase,
+  flower_bed as flowerBed,
 } from "./generated/objects.generated";
 
 // Zod mirror of schema/house_config.schema.json. The JSON Schema on the
@@ -688,6 +689,7 @@ export const object = z.discriminatedUnion("type", [
   wall,
   staircase,
   spiralStaircase,
+  flowerBed,
   door,
   windowObj,
   gapObj,

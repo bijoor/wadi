@@ -97,10 +97,16 @@ writing an expression instead of a literal.</p>
 beam   [name "N"] at (x,y) size (w,l) [height &lt;h&gt;]
 plinth [name "N"] at (x,y) size (w,l) height &lt;h&gt;
 ground [name "N"] at (x,y) size (w,l) [height &lt;h&gt;]
-pillar Name       at (x,y) size (w,l) [height &lt;h&gt;]</pre>
+pillar Name       at (x,y) size (w,l) [height &lt;h&gt;]
+flower_bed [name "N"] at (x,y) size (w,l) [height &lt;h&gt;] [edge &lt;e&gt;] [material "…"]</pre>
 <p class="ref-note"><code>at (x,y)</code> is the <b>TOP-LEFT corner</b> (not the centre),
 same as rooms/slabs. To centre a column on a point <code>(cx,cy)</code> — e.g. a grid
 node — place it at <code>at (cx - w/2, cy - l/2)</code>.</p>
+<p class="ref-note"><code>flower_bed</code> is a garden planting bed for site plans —
+soil inside a low masonry <code>edge</code> (curb). <code>height</code> is the rise above
+its base (default 14); <code>edge</code> the curb thickness (default 4). It sits on grade,
+or on a plinth/terrace top with <code>z_offset &lt;plinth height&gt;</code>. A landscape
+marker only — it carries no load and nothing stacks on it.</p>
 
 <h3>Rooms, walls &amp; openings</h3>
 <pre>room Name at (x,y) size (w,l) [height &lt;h&gt;] {

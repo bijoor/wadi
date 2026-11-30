@@ -8,6 +8,7 @@ import { itemNode } from "./nodes/item";
 import { modelNode } from "./nodes/model";
 import { spiralStaircaseNode } from "./nodes/spiralStaircase";
 import { counterNode } from "./nodes/counter";
+import { flowerBedNode } from "./nodes/flowerBed";
 
 const REGISTRY = new Map<string, NodeDefinition>();
 
@@ -65,3 +66,6 @@ registerNode(spiralStaircaseNode);
 // procedural counter run, placed like furniture via the shared `furniture` capability.
 // Replaces the ad-hoc kitchen_platform primitive.
 registerNode(counterNode);
+// A garden planting bed — a site/landscape marker (soil + edging), the first
+// primitive on the "site" layer role. Distinct 3D so it never reads as a plinth.
+registerNode(flowerBedNode);

@@ -366,6 +366,28 @@ A helical staircase: `steps` treads winding `turns` revolutions around a central
 | `z_offset` | number |  | Lift above floor base (project units) |
 
 
+### `flower_bed`
+
+A garden flower bed: a planting area drawn as a soil fill inside a low masonry edging, placed by its TOP-LEFT corner (x, y) over a width×length footprint. `height` is how far the bed rises above its base; `z_offset` lifts it onto a plinth or terrace top (it defaults to the floor base). Purely a site/landscape marker so a contractor can see where the beds go — it carries no structural load and nothing stacks on it.
+
+| field | type | req | notes |
+|---|---|---|---|
+| `type` | literal `flower_bed` | **yes** |  |
+| `formulas` | map: field name → `"= formula"` string |  | *(shared — see top)* |
+| `enabled` | boolean or number (`false`/`0` = hidden) |  | *(shared — see top)* |
+| `layer` | string |  | *(shared — see top)* |
+| `locked` | boolean |  |  |
+| `name` | string |  | Label |
+| `material` | string |  | Soil material key |
+| `x` | number | **yes** | Top-left X (project units) |
+| `y` | number | **yes** | Top-left Y (project units) |
+| `width` | number > 0 | **yes** | X extent (project units) |
+| `length` | number > 0 | **yes** | Y extent (project units) |
+| `height` | number > 0 |  | Bed rise above its base (default 14) (project units) |
+| `edge` | number > 0 |  | Edging / curb thickness (default 4) (project units) |
+| `z_offset` | number |  | Lift above the floor base (e.g. a plinth top) (project units) |
+
+
 ### `door`
 
 Flat door/window remain valid as a legacy schema — new configs nest them inside room.walls[side].openings or wall.openings.

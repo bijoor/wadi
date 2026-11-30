@@ -258,7 +258,7 @@ Floor:
 // through to it). Bespoke rules above are ergonomic *sugar* over this generic core.
 FloorObject:
       Room | Wall | Pillar | Beam | FloorSlab | Plinth | Ground
-    | Staircase | SpiralStaircase | Counter | Item | GlbModel | Component | Roof | Raw
+    | Staircase | SpiralStaircase | FlowerBed | Counter | Item | GlbModel | Component | Roof | Raw
     | ObjectDecl;
 
 // ---- Model — a GLB placed at scale and manipulated by a node RIG (P1). Like `item`
@@ -448,6 +448,15 @@ SpiralStaircase:
         'total_height' total_height=Expr
         ( 'turns' turns=Expr | 'steps' steps=Expr | 'tread_thickness' tread_thickness=Expr
         | 'pole_radius' pole_radius=Expr | CommonFields )*;
+
+// ---- Flower bed — a garden planting bed for site/landscape plans. A named box
+//      (`at (x,y) size (w,l)`) like a plinth, with landscape clauses. Its `fields`
+//      drive schema/docs; this bespoke rule gives it plinth-like authoring sugar. ----
+FlowerBed:
+    'flower_bed' ('name' name=STRING)?
+        'at' '(' x=Expr ',' y=Expr ')'
+        'size' '(' w=Expr ',' l=Expr ')'
+        ( 'height' height=Expr | 'edge' edge=Expr | 'material' material=STRING | CommonFields )*;
 
 // ---- Counter — a parametric furniture element (kitchen platform / vanity / utility
 //      slab), replacing the polyline KitchenPlatform. A single wall run: `length` along

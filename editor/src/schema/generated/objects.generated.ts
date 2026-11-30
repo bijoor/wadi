@@ -148,3 +148,30 @@ export const spiral_staircase = z.object({
   // Lift above floor base (project units)
   z_offset: z.number().optional(),
 }).strict();
+
+// A garden flower bed: a planting area drawn as a soil fill inside a low masonry edging, placed by its TOP-LEFT corner (x, y) over a width×length footprint. `height` is how far the bed rises above its base; `z_offset` lifts it onto a plinth or terrace top (it defaults to the floor base). Purely a site/landscape marker so a contractor can see where the beds go — it carries no structural load and nothing stacks on it.
+export const flower_bed = z.object({
+  type: z.literal("flower_bed"),
+  formulas: z.record(z.string(), z.string()).optional(),
+  enabled: z.union([z.boolean(), z.number()]).optional(),
+  layer: z.string().optional(),
+  locked: z.boolean().optional(),
+  // Label
+  name: z.string().optional(),
+  // Soil material key
+  material: z.string().optional(),
+  // Top-left X (project units)
+  x: z.number(),
+  // Top-left Y (project units)
+  y: z.number(),
+  // X extent (project units)
+  width: z.number().positive(),
+  // Y extent (project units)
+  length: z.number().positive(),
+  // Bed rise above its base (default 14) (project units)
+  height: z.number().positive().optional(),
+  // Edging / curb thickness (default 4) (project units)
+  edge: z.number().positive().optional(),
+  // Lift above the floor base (e.g. a plinth top) (project units)
+  z_offset: z.number().optional(),
+}).strict();

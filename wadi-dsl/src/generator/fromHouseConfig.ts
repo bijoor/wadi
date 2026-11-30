@@ -469,6 +469,17 @@ export function spiralStaircaseToWdl(o: Obj): string {
   return s + commonSuffix(o, false);
 }
 
+// Bespoke `flower_bed` emit: `name? at (x, y) size (w, l) height? edge? material?` —
+// the inverse of the FlowerBed grammar rule (a named box with landscape clauses).
+export function flowerBedToWdl(o: Obj): string {
+  let s = "flower_bed";
+  if (o.name !== undefined) s += ` name ${str(o.name)}`;
+  s += ` ${at(o)} ${size(o)}`;
+  if (has(o, "height")) s += ` height ${fld(o, "height")}`;
+  if (has(o, "edge")) s += ` edge ${fld(o, "edge")}`;
+  return s + commonSuffix(o, true); // material is a field
+}
+
 // A per-object WDL emitter a caller can inject so a contributed primitive owns
 // its own bespoke decompile (the registry `emitWdl` capability). Returns the
 // object's WDL block (one or more lines, relative-indented), or `undefined` to
@@ -502,6 +513,7 @@ function emitFloorObject(w: W, indent: number, o: Obj, emit?: EmitObjectHook): v
     case "ground": return emitNamedBox(w, indent, "ground", o, { height: true, material: true });
     case "staircase": return emitStaircase(w, indent, o);
     case "spiral_staircase": return emitBlock(w, indent, spiralStaircaseToWdl(o));
+    case "flower_bed": return emitBlock(w, indent, flowerBedToWdl(o));
     case "counter": return emitBlock(w, indent, counterToWdl(o));
     case "item": return emitBlock(w, indent, itemToWdl(o));
     case "model": return emitBlock(w, indent, modelToWdl(o));
